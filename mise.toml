@@ -30,8 +30,8 @@ description = "Fail if SKILL.md is stale"
 run = "python tools/build_skill.py --check"
 
 [tasks.lint]
-description = "Lint markdown"
-run = "markdownlint-cli2"
+description = "Lint markdown and Python"
+run = ["markdownlint-cli2", "ruff check", "ruff format --check tools"]
 
 [tasks.docs]
 description = "Build the docs site strictly"

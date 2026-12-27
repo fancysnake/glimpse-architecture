@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning].
 
 ## [Unreleased]
 
+### Added
+
+- The exemplar check runs on every pull request and every push to `main`
+- ruff lints and format-checks `tools/` in `mise run lint`
+
+### Changed
+
+- `mkdocs-material` moves from the project dependencies to the `docs`
+  dependency group
+- Renovate groups minor, patch and digest updates into one pull request
+
 ## [0.6.0] - 2026-11-28
 
 ### Added
