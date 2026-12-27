@@ -23,13 +23,24 @@ INCLUDE = re.compile(r'^(?P<indent>[ \t]*)--8<--\s+"(?P<path>[^"]+)"\s*$')
 
 
 def expand(path: Path, seen: tuple[Path, ...] = ()) -> str:
-    """Return the text of `path` with every include line resolved."""
+    """Resolve every include line of `path`.
+
+    Returns:
+        The text of `path` with each include line replaced by its file.
+
+    Raises:
+        RecursionError: A file includes itself, directly or through others.
+        FileNotFoundError: An include line names a file that does not exist.
+
+    """
     if path in seen:
         chain = " -> ".join(p.relative_to(ROOT).as_posix() for p in (*seen, path))
-        raise RecursionError(f"circular include: {chain}")
+        message = f"circular include: {chain}"
+        raise RecursionError(message)
 
     out: list[str] = []
-    for lineno, line in enumerate(path.read_text().splitlines(), start=1):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for lineno, line in enumerate(lines, start=1):
         match = INCLUDE.match(line)
         if match is None:
             out.append(line)
@@ -38,7 +49,8 @@ def expand(path: Path, seen: tuple[Path, ...] = ()) -> str:
         target = ROOT / match["path"]
         if not target.is_file():
             where = f"{path.relative_to(ROOT).as_posix()}:{lineno}"
-            raise FileNotFoundError(f"{where}: no such include {match['path']}")
+            message = f"{where}: no such include {match['path']}"
+            raise FileNotFoundError(message)
 
         indent = match["indent"]
         included = expand(target, (*seen, path))
@@ -48,6 +60,12 @@ def expand(path: Path, seen: tuple[Path, ...] = ()) -> str:
 
 
 def main() -> int:
+    """Write SKILL.md, or with `--check` compare it to the assembled output.
+
+    Returns:
+        The exit code: 1 when `--check` finds SKILL.md stale, else 0.
+
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--check",
@@ -59,11 +77,11 @@ def main() -> int:
     built = expand(SOURCE)
 
     if not args.check:
-        TARGET.write_text(built)
+        TARGET.write_text(built, encoding="utf-8")
         print(f"wrote {TARGET.relative_to(ROOT)} ({len(built.splitlines())} lines)")
         return 0
 
-    current = TARGET.read_text() if TARGET.is_file() else ""
+    current = TARGET.read_text(encoding="utf-8") if TARGET.is_file() else ""
     if current == built:
         print("SKILL.md is up to date")
         return 0

@@ -8,10 +8,40 @@ authors = [
 license = "MIT License"
 readme = "README.md"
 requires-python = ">=3.14,<3.16"
-dependencies = [
-    "mkdocs-material (>=9.7.7,<10.0.0)"
-]
+
+[dependency-groups]
+docs = ["mkdocs-material (>=9.7.7,<10.0.0)"]
+dev = ["ruff (>=0.16.0,<0.17.0)"]
 
 [tool.poetry]
 package-mode = false
 
+
+[tool.ruff]
+line-length = 88
+output-format = "concise"
+# markdown code samples are not formatted to the line length
+extend-exclude = ["*.md"]
+# selecting rules by name needs preview mode
+preview = true
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    # the licence lives in LICENSE, not atop each source file
+    "missing-copyright-notice",
+    # trailing commas are the formatter's job
+    "missing-trailing-comma",
+    # incompatible with blank-line-before-class
+    "incorrect-blank-line-before-class",
+    # incompatible with multi-line-summary-first-line
+    "multi-line-summary-second-line",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/**" = [
+    # tools holds scripts, not an importable package
+    "implicit-namespace-package",
+    # a command-line script reports through print
+    "print",
+]
