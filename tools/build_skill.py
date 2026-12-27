@@ -39,9 +39,8 @@ def expand(path: Path, seen: tuple[Path, ...] = ()) -> str:
         raise RecursionError(message)
 
     out: list[str] = []
-    for lineno, line in enumerate(
-        path.read_text(encoding="utf-8").splitlines(), start=1
-    ):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for lineno, line in enumerate(lines, start=1):
         match = INCLUDE.match(line)
         if match is None:
             out.append(line)
